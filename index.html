@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>具身智能 · 科普实验台｜王梓萌</title>
+<meta name="description" content="具身智能是什么：一个能调参的小实验，说明为什么智能需要身体。广州大学《人工智能导引》实验一。">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<style>
+:root{
+  --bg:#F7F8FA; --paper:#FFFFFF; --ink:#14171C; --body:#39424F; --muted:#66707E;
+  --line:#E3E8EF; --line-2:#EFF2F7; --blue:#1B4DE4; --blue-dark:#12339B;
+  --blue-soft:#EDF1FC; --warn:#B45309; --ok:#15803D;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font-family:var(--sans);font-size:16px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4{color:var(--ink);margin:0;line-height:1.25;letter-spacing:-.01em}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono);letter-spacing:.04em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- 顶栏 ---------- */
+.top{position:sticky;top:0;z-index:40;background:rgba(247,248,250,.88);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:54px}
+.brand{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink)}
+.brand i{display:block;width:9px;height:9px;background:var(--blue)}
+.top nav{margin-left:auto;display:flex;gap:18px;font-size:12.5px}
+.top nav a{color:var(--muted)}
+.top nav a:hover{color:var(--blue);text-decoration:none}
+@media(max-width:720px){.top nav{display:none}}
+
+/* ---------- 首屏 ---------- */
+.hero{padding:64px 0 44px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(#00000006 1px,transparent 1px),linear-gradient(90deg,#00000006 1px,transparent 1px);
+  background-size:32px 32px;mask-image:linear-gradient(#000 55%,transparent)}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--blue);text-transform:uppercase;
+  display:flex;align-items:center;gap:10px;position:relative}
+.kicker::before{content:"";width:26px;height:1px;background:var(--blue)}
+.hero h1{font-size:clamp(34px,5.2vw,57px);font-weight:800;margin:18px 0 0;letter-spacing:-.025em;position:relative}
+.hero h1 u{text-decoration:none;position:relative;white-space:nowrap}
+.hero h1 u::after{content:"";position:absolute;left:-2px;right:-2px;bottom:.08em;height:10px;background:var(--blue);opacity:.16}
+.hero h1 u b{color:var(--blue);font-weight:800}
+.lede{max-width:620px;font-size:16.5px;margin:22px 0 0;color:var(--body);position:relative}
+.oneline{position:relative;margin:26px 0 0;padding:14px 18px;background:var(--paper);border:1px solid var(--line);
+  border-left:3px solid var(--blue);max-width:680px;font-size:15px;color:var(--ink)}
+.oneline b{color:var(--blue)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;position:relative}
+.btn{display:inline-flex;align-items:center;gap:9px;background:var(--blue);color:#fff;border:1px solid var(--blue);
+  padding:11px 20px;font-size:14px;font-family:var(--mono);letter-spacing:.03em;cursor:pointer;border-radius:2px;
+  transition:background .18s,transform .18s}
+.btn:hover{background:var(--blue-dark);text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:#fff;border-color:#C9D1DC;text-decoration:none}
+.btn[disabled]{opacity:.5;cursor:progress}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:44px 0 0;border-top:1px solid var(--line);
+  position:relative}
+.stats>div{padding:18px 20px 0;border-right:1px solid var(--line-2)}
+.stats>div:last-child{border-right:0}
+.stats b{display:block;font-family:var(--mono);font-size:29px;color:var(--ink);line-height:1.15}
+.stats b small{font-size:14px;color:var(--muted);margin-left:3px}
+.stats span{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+@media(max-width:640px){.stats{grid-template-columns:1fr}.stats>div{border-right:0;border-bottom:1px solid var(--line-2)}}
+
+/* 首屏右侧：仪表读数卡 */
+.hero-grid{display:grid;grid-template-columns:1fr 296px;gap:48px;align-items:start;position:relative}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:30px}}
+.spec{background:var(--paper);border:1px solid var(--line);padding:15px 17px 13px;border-radius:2px}
+.spec h4{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--muted);font-weight:400;
+  margin:0 0 10px;display:flex;justify-content:space-between}
+.spec h4 b{color:var(--blue);font-weight:400}
+.spec dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 10px;font-size:12px}
+.spec dt{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.08em;align-self:center}
+.spec dd{margin:0;color:var(--ink);text-align:right;font-size:12.5px}
+.spec .foot{margin-top:11px;border-top:1px dashed var(--line);padding-top:8px;font-size:10.5px;color:var(--muted);
+  font-family:var(--mono);letter-spacing:.04em}
+
+/* ---------- 通用区块 ---------- */
+section{padding:60px 0}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:30px}
+.sec-head .no{font-family:var(--mono);font-size:12px;color:var(--blue);letter-spacing:.12em}
+.sec-head h2{font-size:24px;font-weight:750;letter-spacing:-.015em}
+.sec-head .sub{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+@media(max-width:640px){.sec-head .sub{display:none}}
+p{margin:0 0 14px}
+p:last-child{margin-bottom:0}
+.note{font-size:13px;color:var(--muted)}
+.reveal{opacity:0;transform:translateY(12px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.3,1)}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+html.static .reveal{opacity:1!important;transform:none!important;transition:none!important}
+
+/* ---------- 卡片 ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.cards{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line);padding:22px 22px 20px;border-radius:3px}
+.card h3{font-size:15px;display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.card h3 i{font-family:var(--mono);font-size:10.5px;color:var(--blue);font-style:normal;letter-spacing:.1em}
+.card p{font-size:14px;color:var(--body)}
+.card .big{font-family:var(--mono);font-size:34px;color:var(--ink);line-height:1.1;margin:2px 0 8px}
+.card .big small{font-size:13px;color:var(--muted)}
+
+/* ---------- 实验台 ---------- */
+.lab{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:20px;
+  display:grid;grid-template-columns:1.12fr .88fr;gap:22px}
+@media(max-width:900px){.lab{grid-template-columns:1fr}}
+.stage-col{display:flex;flex-direction:column;gap:12px}
+.stage{position:relative;flex:1;min-height:330px;background:#FBFCFE;border:1px solid var(--line-2);border-radius:2px;overflow:hidden}
+.stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.stage .tag{position:absolute;top:10px;left:12px;font-family:var(--mono);font-size:10.5px;color:var(--muted);
+  letter-spacing:.12em;background:rgba(255,255,255,.86);padding:3px 7px;border:1px solid var(--line-2)}
+.stage .tag.right{left:auto;right:12px;color:var(--warn);border-color:#F3E2CB;background:#FEF8EF;display:none}
+.stage .tag.right.on{display:block}
+.ctrl{display:flex;flex-direction:column;gap:15px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode{background:#fff;border:1px solid var(--line);padding:10px 12px;cursor:pointer;text-align:left;border-radius:2px;
+  font-family:var(--sans);transition:border-color .15s,background .15s}
+.mode b{display:block;font-size:13px;color:var(--ink)}
+.mode span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;font-family:var(--mono)}
+.mode[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft)}
+.mode[aria-pressed="true"] b{color:var(--blue-dark)}
+.field{display:block}
+.field .row{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:4px}
+.field .row b{color:var(--ink);font-weight:600}
+.field .row output{font-family:var(--mono);font-size:12px;color:var(--blue)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;
+  background:var(--blue);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--blue)}
+input[type=range]::-moz-range-track{height:3px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--blue);border:2px solid #fff;border-radius:50%}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.acts .btn{padding:9px 14px;font-size:12.5px}
+.readout{border:1px solid var(--line-2);border-radius:2px;padding:13px 15px;background:#FBFCFE}
+.hits{display:flex;align-items:baseline;gap:8px}
+.hits b{font-family:var(--mono);font-size:30px;color:var(--ink);line-height:1}
+.hits b.ok{color:var(--ok)}
+.hits b.bad{color:var(--warn)}
+.hits span{font-size:12px;color:var(--muted)}
+.log{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.85;margin-top:8px;white-space:pre-wrap}
+.log em{color:var(--blue);font-style:normal}
+.log i{color:var(--warn);font-style:normal}
+.cmp{display:none;margin-top:10px;font-size:12px}
+.cmp.on{display:block}
+.cmp .bar{display:flex;align-items:center;gap:8px;margin-top:6px;font-family:var(--mono);font-size:11px}
+.cmp .bar .name{width:96px;color:var(--muted)}
+.cmp .bar .track{flex:1;height:8px;background:var(--line-2);position:relative}
+.cmp .bar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--blue)}
+.cmp .bar.dis .fill{background:#B9C2CF}
+.cmp .bar .val{width:44px;text-align:right;color:var(--ink)}
+.caption{font-size:12px;color:var(--muted);margin-top:12px;border-left:2px solid var(--line);padding-left:10px}
+.caption b{color:var(--body)}
+
+/* ---------- 回路 ---------- */
+.loop{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);background:var(--paper)}
+@media(max-width:820px){.loop{grid-template-columns:1fr 1fr}}
+.step{padding:18px 18px 20px;border-right:1px solid var(--line-2);position:relative;display:flex;flex-direction:column}
+.step:last-child{border-right:0}
+.step .n{font-family:var(--mono);font-size:10.5px;color:var(--blue);letter-spacing:.12em}
+.step h4{font-size:15px;margin:6px 0 8px}
+.step p{font-size:13px;color:var(--body);margin:0}
+.step .hard{display:block;margin-top:auto;padding-top:10px;font-size:11.5px;color:var(--muted);border-top:1px dashed var(--line)}
+.step .hard b{color:var(--warn);font-weight:600}
+
+/* ---------- 误解 ---------- */
+.myth{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line)}
+@media(max-width:760px){.myth{grid-template-columns:1fr}}
+.mrow{display:contents}
+.myth .m{padding:18px 20px 18px 0;border-bottom:1px solid var(--line-2)}
+.myth .r{padding:18px 0 18px 20px;border-bottom:1px solid var(--line-2);border-left:1px solid var(--line-2)}
+.myth .m h4{font-size:14.5px;color:#3B4452;font-weight:600;position:relative;padding-left:20px}
+.myth .m h4::before{content:"✗";position:absolute;left:0;top:0;font-family:var(--mono);font-size:12px;color:#B91C1C}
+.myth .m h4 s{text-decoration-color:#C3CBD6;text-decoration-thickness:1px;color:#59616E}
+.myth .r p{font-size:14px;margin:0}
+.myth .r b{color:var(--ink)}
+.bound{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+@media(max-width:820px){.bound{grid-template-columns:1fr}}
+.bound .b{background:var(--paper);border:1px solid var(--line);padding:18px;border-radius:3px}
+.bound .b h4{font-size:13.5px;display:flex;gap:8px;align-items:center}
+.bound .b h4 i{width:7px;height:7px;background:var(--ok);border-radius:50%;font-style:normal}
+.bound .b.warn h4 i{background:#D97706}
+.bound .b.stop h4 i{background:#B91C1C}
+.bound .b ul{margin:10px 0 0;padding-left:16px;font-size:13px;color:var(--body)}
+.bound .b li{margin-bottom:5px}
+
+/* ---------- 制药 ---------- */
+.layers{border-top:1px solid var(--line)}
+.layer{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:20px 0;border-bottom:1px solid var(--line-2)}
+.layer .k{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em;padding-top:4px}
+.layer h4{font-size:15.5px;margin-bottom:6px}
+.layer p{font-size:14px;margin:0}
+.layer .cite{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+.verdict{margin-top:22px;background:var(--blue-soft);border:1px solid #D8E0F7;border-left:3px solid var(--blue);
+  padding:16px 18px;font-size:14.5px;color:var(--ink)}
+
+/* ---------- 四种说法 ---------- */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:11px 16px;cursor:pointer;
+  font-size:13.5px;color:var(--muted);font-family:var(--sans)}
+.tab[aria-selected="true"]{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.panel{display:none;padding:22px 0 0}
+.panel.on{display:block}
+.say{background:var(--paper);border:1px solid var(--line);padding:22px 24px;border-radius:3px;font-size:15.5px;
+  line-height:1.9;color:var(--ink);max-width:760px}
+.say .who{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.1em;display:block;margin-bottom:10px}
+.comic{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:820px){.comic{grid-template-columns:1fr 1fr}}
+.cell{background:var(--paper);border:1px solid var(--line);padding:14px;min-height:172px;display:flex;flex-direction:column;gap:8px}
+.cell .no{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.1em}
+.cell .p{font-size:13px;color:var(--ink);line-height:1.7}
+.cell .p.say-b{color:var(--blue-dark)}
+.cell .out{margin-top:auto;font-size:11.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:7px}
+.qa{display:grid;gap:10px;margin-top:14px;max-width:760px}
+.qa div{background:var(--paper);border:1px solid var(--line);padding:12px 16px;font-size:13.5px}
+.qa b{color:var(--blue-dark);display:block;margin-bottom:3px;font-family:var(--mono);font-size:11.5px;letter-spacing:.05em}
+
+/* ---------- 导图 ---------- */
+.mindmap{background:var(--paper);border:1px solid var(--line);padding:10px;border-radius:3px}
+.mindmap img{display:block;width:100%;height:auto;cursor:zoom-in}
+.zoom{position:fixed;inset:0;background:rgba(10,14,20,.92);display:none;align-items:center;justify-content:center;
+  z-index:80;padding:24px;cursor:zoom-out}
+.zoom.on{display:flex}
+.zoom img{max-width:100%;max-height:100%;background:#fff}
+
+/* ---------- 提示词 ---------- */
+table.pt{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--paper)}
+table.pt th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);
+  font-weight:400;border-bottom:1px solid var(--ink);padding:8px 10px}
+table.pt td{border-bottom:1px solid var(--line-2);padding:11px 10px;vertical-align:top;color:var(--body)}
+table.pt td:first-child{font-family:var(--mono);font-size:11px;color:var(--blue);white-space:nowrap}
+table.pt tr:last-child td{border-bottom:0}
+.check{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+@media(max-width:820px){.check{grid-template-columns:1fr 1fr}}
+.check div{border:1px solid var(--line);background:var(--paper);padding:11px 13px;font-size:12.5px;display:flex;
+  justify-content:space-between;gap:8px}
+.check div b{font-family:var(--mono);font-size:11px;color:var(--blue)}
+.crash{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+@media(max-width:820px){.crash{grid-template-columns:1fr}}
+.crash .c{background:var(--paper);border:1px solid var(--line);border-left:3px solid #D97706;padding:16px 18px}
+.crash .c h4{font-size:13.5px;margin-bottom:6px}
+.crash .c p{font-size:13px;margin:0}
+
+/* ---------- 参考 ---------- */
+.refs{list-style:none;padding:0;margin:0;counter-reset:r}
+.refs li{counter-increment:r;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px 0;
+  border-bottom:1px solid var(--line-2);font-size:13.5px}
+.refs li::before{content:"[" counter(r) "]";font-family:var(--mono);font-size:11.5px;color:var(--blue)}
+.refs li .src{color:var(--muted);font-size:12px;display:block;margin-top:3px;word-break:break-all}
+
+/* ---------- 页脚 ---------- */
+footer{border-top:1px solid var(--line);padding:36px 0 54px;background:var(--paper)}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;font-size:12.5px;color:var(--muted)}
+footer .mono{color:var(--ink)}
+footer .sp{margin-left:auto}
+@media(max-width:640px){footer .sp{margin-left:0}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <div class="brand mono"><i></i>EXP.01&nbsp;&nbsp;具身智能</div>
+    <nav>
+      <a href="#concept">概念</a>
+      <a href="#lab">实验台</a>
+      <a href="#loop">回路</a>
+      <a href="#myth">边界</a>
+      <a href="#pharma">制药</a>
+      <a href="#say">说法</a>
+      <a href="#map">导图</a>
+      <a href="#prompt">提示词</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">广州大学《人工智能导引》实验一 · 科普页</div>
+        <h1>AI 有了<u><b>身体</b></u>，<br>才算真的懂了？</h1>
+        <p class="lede">把一个只会答题的模型，接进一具会累、会滑、会撞到东西的身体。它在世界里走路的样子，和在屏幕里写字的样子，不是一回事。</p>
+        <div class="oneline">一句话：<b>具身智能</b>不是说机器人长得像人，而是说智能得靠身体和世界来回磨出来。</div>
+        <div class="cta">
+          <a class="btn" href="#lab">去实验台调参 →</a>
+          <a class="btn ghost" href="#concept">先看概念</a>
+        </div>
+      </div>
+      <aside class="spec" aria-label="关键读数">
+        <h4><span>SPEC / 关键读数</span><b>01</b></h4>
+        <dl>
+          <dt>本体形态</dt><dd>不限人形</dd>
+          <dt>闭环窗口</dt><dd>≈200 ms</dd>
+          <dt>真正的瓶颈</dt><dd>真机数据</dd>
+          <dt>所处阶段</dt><dd>演示 → 试用</dd>
+          <dt>政策位置</dt><dd>未来产业</dd>
+        </dl>
+        <div class="foot">2025 政府工作报告 · "十五五"规划纲要</div>
+      </aside>
+    </div>
+    <div class="stats">
+      <div><b>1.8<small>万台</small></b><span>2025 年全球人形机器人出货量（口径见参考 [5]）</span></div>
+      <div><b>≈5<small>倍</small></b><span>同比增速（+508%），基数还很小</span></div>
+      <div><b>200<small>ms</small></b><span>人完成一次「看见—动手」修正的时间量级</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- 01 -->
+<section id="concept">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">01</span><h2>三句话看懂</h2><span class="sub">concept</span></div>
+    <div class="cards">
+      <div class="card reveal">
+        <h3><i>A</i>它到底指什么</h3>
+        <p>有物理身体，并且<strong>靠这具身体与环境的交互</strong>长智能。中国信通院《具身智能发展报告》的表述是：能感知、能认知、能自主决策并采取行动，还能从经验反馈里越做越顺。</p>
+        <p class="note">关键词是"交互"，不是"人形"。报告明确写：身体形态不能作为判断是不是具身智能的依据。</p>
+      </div>
+      <div class="card reveal">
+        <h3><i>B</i>一个反例就够了</h3>
+        <p>问它"怎么端一碗汤"，它能写八百字：重心、勺速、视线。让它真端一次，汤会洒。</p>
+        <p class="note">差别不在知识，在于它没有手，也没有被烫过一次。</p>
+      </div>
+      <div class="card reveal">
+        <h3><i>C</i>它为什么现在火</h3>
+        <p class="big">1.8 万台 <small>/2025 年全球</small></p>
+        <p>2025 年政府工作报告第一次把"具身智能"写进未来产业；"十五五"规划纲要又列了一次。政策和出货量一起往上走。</p>
+        <p class="note">注意：1.8 万台听着涨得快（同比约 5 倍），但和手机一年十几亿台比，还是零头。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 实验台 -->
+<section id="lab" style="background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">02</span><h2>实验台：同一个任务，两种干法</h2><span class="sub">interactive</span></div>
+    <p style="max-width:700px">机械臂要把末端伸到那个灰圈（目标）上。世界里一直有伺服抖动，中途还会突然变一下——就当杯子被人碰歪了。</p>
+    <p style="max-width:700px;margin-top:-6px"><strong>离身</strong>：开局算一次关节角，之后照着走，不再看结果。<strong>具身</strong>：每个控制周期看一眼自己在哪，再修正。拖滑块，看谁能命中。</p>
+
+    <div class="lab">
+      <div class="stage-col">
+        <div class="stage">
+          <span class="tag" id="tagMode">MODE · 具身 / 闭环</span>
+          <span class="tag right" id="tagBump">t=2.2s 世界变了一下</span>
+          <canvas id="cv" aria-label="两连杆机械臂伸向目标的示意动画"></canvas>
+        </div>
+        <div class="readout">
+          <div class="hits"><b id="rHits">—</b><span id="rSub">还没跑</span></div>
+          <div class="log" id="rLog">> 调好参数，点「跑 8 次」</div>
+          <div class="cmp" id="cmp">
+            <div class="bar dis"><span class="name">离身</span><div class="track"><div class="fill" id="fDis"></div></div><span class="val" id="vDis">—</span></div>
+            <div class="bar"><span class="name">具身</span><div class="track"><div class="fill" id="fEmb"></div></div><span class="val" id="vEmb">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl">
+        <div class="modes" role="group" aria-label="选择模式">
+          <button class="mode" id="mDis" aria-pressed="false"><b>离身 · 盲执行</b><span>no feedback</span></button>
+          <button class="mode" id="mEmb" aria-pressed="true"><b>具身 · 闭环</b><span>closed loop</span></button>
+        </div>
+
+        <label class="field">
+          <span class="row"><b>感知 / 控制频率</b><output id="oHz">30 Hz</output></span>
+          <input type="range" id="sHz" min="2" max="60" step="1" value="30">
+        </label>
+        <label class="field">
+          <span class="row"><b>传感器噪声</b><output id="oNoise">0.6 cm</output></span>
+          <input type="range" id="sNoise" min="0" max="3" step="0.1" value="0.6">
+        </label>
+        <label class="field">
+          <span class="row"><b>感知—动作延迟</b><output id="oDelay">60 ms</output></span>
+          <input type="range" id="sDelay" min="0" max="300" step="10" value="60">
+        </label>
+        <label class="field">
+          <span class="row"><b>世界不听话的程度</b><output id="oDist">45 %</output></span>
+          <input type="range" id="sDist" min="0" max="100" step="5" value="45">
+        </label>
+
+        <div class="acts">
+          <button class="btn" id="btnRun">跑 8 次</button>
+          <button class="btn ghost" id="btnCmp">离身 / 具身 对比</button>
+          <button class="btn ghost" id="btnIdeal" title="把噪声、延迟、扰动都归零">理想世界</button>
+          <button class="btn ghost" id="btnReset" title="恢复默认参数">恢复默认</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="caption">
+      <b>怎么读这个实验：</b>它是个<strong>教学用的比喻模型</strong>，不是任何真实机器人的性能指标。它只想说明一件事——闭环能把"世界变了"这件事纠回来，但闭环的质量取决于三样东西：看得够不够勤（频率）、看得够不够晚（延迟）、看得够不够准（噪声）。三样都差，有身体也没用。<br>
+      <b>试这三组：</b>① 默认参数下点「对比」；② 把频率拖到 2 Hz、延迟拖到 300 ms；③ 点「理想世界」——这时候连盲执行都能命中，而这恰恰是它最容易被高估的场合。
+    </div>
+  </div>
+</section>
+
+<!-- 03 回路 -->
+<section id="loop">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">03</span><h2>一条回路：关键其实在第四步</h2><span class="sub">perception → action</span></div>
+    <p style="max-width:720px;margin-bottom:22px">感知、决策、执行，这三步自动化设备都有。真正把"具身"和"按程序重复"分开的是第四步：<strong>行动改变了世界，世界又改变了下一帧输入</strong>。这条回路跑得越快，机器看起来就越"机灵"。</p>
+    <div class="loop">
+      <div class="step"><span class="n">01 SENSE</span><h4>感知</h4><p>视觉、深度、触觉、力矩、IMU、关节编码器。频率从几十 Hz 到上千 Hz。</p><span class="hard"><b>难点</b>：遮挡、反光、标定漂移</span></div>
+      <div class="step"><span class="n">02 DECIDE</span><h4>决策</h4><p>现在多是"大模型给意图、控制器给动作"的分工，业内叫大脑—小脑。</p><span class="hard"><b>难点</b>：把它压进几十毫秒</span></div>
+      <div class="step"><span class="n">03 ACT</span><h4>执行</h4><p>电机、减速器、夹爪、轮子。动作要真的改变世界，而不只是输出数字。</p><span class="hard"><b>难点</b>：捏碎鸡蛋和捏不住之间只有几牛</span></div>
+      <div class="step"><span class="n">04 FEEDBACK</span><h4>反馈</h4><p>结果回到输入。这一环才是分水岭：自动化按程序重复，具身看着结果改动作。</p><span class="hard"><b>难点</b>：延迟一大，回路就自己晃起来</span></div>
+    </div>
+    <p class="caption" style="margin-top:14px">补一个老底子：这个说法不是产业造词。Brooks 1991 年在《Intelligence without Representation》里就主张，智能不必先在脑子里建一张完整的世界地图，边动边看就行；Pfeifer 与 Bongard 的书名更直接——《How the Body Shapes the Way We Think》。</p>
+  </div>
+</section>
+
+<!-- 04 误解与边界 -->
+<section id="myth" style="background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">04</span><h2>三个误会，和它真正的边界</h2><span class="sub">myths &amp; limits</span></div>
+    <div class="myth">
+      <div class="m"><h4><s>具身智能就是人形机器人</s></h4></div>
+      <div class="r"><p>人形只是形态选项。产线上轮式底盘加双臂更便宜也更稳。<b>是不是具身，看它能不能靠身体交互学东西，不看有没有两条腿。</b></p></div>
+      <div class="m"><h4><s>大模型加个机械臂就是具身智能</s></h4></div>
+      <div class="r"><p>装上不等于会。模型给的是常识和语言，缺的是手上的分寸：力、滑移、位姿误差。<b>所以 VLA 模型得单独练动作输出，不能只靠聊天。</b></p></div>
+      <div class="m"><h4><s>反正在仿真里试错就行</s></h4></div>
+      <div class="r"><p>仿真里可以，真机上不行。二十公斤的机械臂打到人，不是重启就能解决的。<b>现在大量工作花在少样本学习和安全边界上。</b></p></div>
+    </div>
+
+    <div class="bound">
+      <div class="b">
+        <h4><i></i>已经稳了</h4>
+        <ul><li>汽车焊接、码垛</li><li>仓储搬运、分拣</li><li>巡检、清洁</li></ul>
+        <p class="note" style="margin-top:10px">共同点：东西大致在哪，是可预期的。</p>
+      </div>
+      <div class="b warn">
+        <h4><i></i>还在演示</h4>
+        <ul><li>叠衣服、收拾餐桌</li><li>做咖啡、装盒</li><li>长链条家务</li></ul>
+        <p class="note" style="margin-top:10px">π0 在 2024 年能叠衣服，靠的是跨 8 种机器人的大量遥操作数据，而且依然脆。</p>
+      </div>
+      <div class="b stop">
+        <h4><i></i>真正卡住的地方</h4>
+        <ul><li>意外。人递来一个软袋子，你会下意识托一下底</li><li>换个杯子、换个台面高度就退化</li><li>出错之后谁负责</li></ul>
+        <p class="note" style="margin-top:10px">成熟度取决于环境有多配合。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 制药 -->
+<section id="pharma">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">05</span><h2>落到我的专业：制药里的四层</h2><span class="sub">my major</span></div>
+    <p style="max-width:720px;margin-bottom:18px">我在生命科学学院读制药，本来以为这题离我很远。写下来才发现，药学是典型的"手上功夫"行业，而且被改造的方式跟宣传片里不一样。</p>
+    <div class="layers">
+      <div class="layer">
+        <div class="k">LAYER 01</div>
+        <div><h4>湿实验自动化：真正在发生的那个</h4>
+          <p>2023 年 <em>Nature</em> 上那篇 Coscientist 用 GPT-4 串起一整套自动化设备，自己查资料、写代码、开仪器。实验室里的具身智能不长人脸，是一排听得懂指令的液体处理工作站。<span class="cite">Boiko et al., Nature 624: 570–578 (2023)</span></p></div>
+      </div>
+      <div class="layer">
+        <div class="k">LAYER 02</div>
+        <div><h4>手术与康复：人在环里的具身</h4>
+          <p>医生动手，机器把生理震颤滤掉、把动作缩放到毫米。康复外骨骼反过来，替病人出力。这两类的门槛不是聪明，是精度和力反馈——差 1 毫米就是另一回事。</p></div>
+      </div>
+      <div class="layer">
+        <div class="k">LAYER 03</div>
+        <div><h4>院内配液、分装、物流</h4>
+          <p>静配中心里配药是高风险重复劳动；分装、贴签、送药这些"走来走去"的活，已经有 AGV 和机械臂在做。</p></div>
+      </div>
+      <div class="layer">
+        <div class="k">LAYER 04</div>
+        <div><h4>更小的尺度：一具进到身体里的身体</h4>
+          <p>磁控胶囊内镜在肠腔里移动、取图、被操控。它也是一具身体在自己的世界里做感知和行动，只不过那个世界是肠道。</p></div>
+      </div>
+    </div>
+    <div class="verdict">我的判断：制药大概率不会被"人形机器人"改造，但会被<strong>没有脸的具身系统</strong>改造——工作站、机械臂、AGV、微纳器械。真正的阻力不在技术，在 GMP：设备要进洁净区、要碰到药品，验证、清洁验证、数据完整性这一套成本，常常比设备本身贵。这大概是我这个专业最该关心的地方。</div>
+  </div>
+</section>
+
+<!-- 06 四种说法 -->
+<section id="say" style="background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">06</span><h2>同一件事，四种说法</h2><span class="sub">four ways to say it</span></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-p="p1">电梯 30 秒（说给长辈）</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p2">四格漫画（发朋友圈）</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p3">播客开场 45 秒</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p4">课堂一句话</button>
+    </div>
+
+    <div class="panel on" id="p1">
+      <div class="say"><span class="who">场景：过年回家，电梯里，舅问你学啥</span>
+        "舅，扫地机器人你见过吧？它只会撞墙。现在想让机器人叠衣服、端汤，难的不是让它聪明，是让它有手感。手感这东西得有身体，还得摔过、烫过一次才长出来。这就叫具身智能：脑子得有，身体也得有，还得真下场练。"</div>
+    </div>
+
+    <div class="panel" id="p2">
+      <div class="comic">
+        <div class="cell"><span class="no">格 1</span><div class="p say-b">屏幕里的 AI：「倒水很简单，倾斜 45°。」</div><div class="out">它答对了，但它没倒过。</div></div>
+        <div class="cell"><span class="no">格 2</span><div class="p">给它装上手。它一抓——杯子滑了。</div><div class="out">第一次知道"滑"是什么。</div></div>
+        <div class="cell"><span class="no">格 3</span><div class="p">加力。水洒了半桌。旁边人：「你不是会倒水吗？」</div><div class="out">会答题 ≠ 会办事。</div></div>
+        <div class="cell"><span class="no">格 4</span><div class="p">它用指腹试了试滑不滑，托住底，稳稳递出去。</div><div class="out">懂了，是手教会的。</div></div>
+      </div>
+    </div>
+
+    <div class="panel" id="p3">
+      <div class="say"><span class="who">场景：通勤路上，耳机里，45 秒</span>
+        "如果你最近刷到过机器人叠衣服、做饭，可能会有一个疑问：这些事我三岁就会，为什么机器人学得这么费劲？这背后有个名字，叫具身智能。今天不聊参数，聊一个更朴素的问题：没有身体的智能，凭什么说自己懂'烫'？"</div>
+    </div>
+
+    <div class="panel" id="p4">
+      <div class="say"><span class="who">场景：课堂被点名，30 秒内说完</span>
+        "具身智能就是让 AI 从'会答题'变成'会办事'。身体不是外壳，是它理解世界的入口。"</div>
+      <div class="qa">
+        <div><b>追问：那和人形机器人有什么区别？</b>人形是外形选项，具身是能力定义。轮式底盘加双臂也算，机械臂也算。</div>
+        <div><b>追问：大模型不是已经很强了吗？</b>强在符号，弱在手感。莫拉维克 1988 年就说过这个错位：下棋对机器容易，走路对机器难。</div>
+        <div><b>追问：那它现在到底能干什么？</b>结构化场景（焊接、搬运、分拣）已经很稳；非结构化场景（叠衣服、收拾桌子）还在演示阶段，换个杯子就可能退化。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 导图 -->
+<section id="map">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">07</span><h2>思维导图</h2><span class="sub">mind map · click to zoom</span></div>
+    <div class="mindmap"><img id="mm" src="assets/mindmap.png" alt="具身智能概念结构图：是什么、一条回路、为什么现在火、能力边界、与我专业、我的判断"></div>
+    <p class="caption" style="margin-top:12px">六个分支就是这篇的全部骨架：是什么 / 一条回路 / 为什么现在火 / 能力边界 / 与我专业 / 我的判断。点图可放大。</p>
+  </div>
+</section>
+
+<!-- 08 提示词 -->
+<section id="prompt" style="background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">08</span><h2>提示词：五次返工的记录</h2><span class="sub">prompt log</span></div>
+    <p style="max-width:720px;margin-bottom:18px">这页网页和那份报告，是我和 AI 一起弄出来的。翻工最多的地方不是写内容，是<strong>说清楚我要什么</strong>。下面是真的改过的五版。</p>
+    <table class="pt">
+      <thead><tr><th style="width:56px">版本</th><th>提示词里加了什么</th><th style="width:36%">结果</th></tr></thead>
+      <tbody>
+        <tr><td>V1</td><td>「帮我做个关于具身智能的科普网页，要好看一点。」</td><td>紫色渐变、居中大标题、三张 emoji 卡片。模板味，"好看"根本没法执行。</td></tr>
+        <tr><td>V2</td><td>补读者和结构：「给大学同学看，要有一句话结论、一个能玩的小实验、四个常见误解。」</td><td>骨架对了，内容还是空话，像在念百科。</td></tr>
+        <tr><td>V3</td><td>给可验收的数值：「底色 #F7F8FA、主色 #1B4DE4、正文 15px、行距 1.75、只用一种等宽字体做标签。」</td><td>第一次不像模板，开始有"我的东西"的样子。</td></tr>
+        <tr><td>V4</td><td>加负面约束：「不要 emoji 卡片、不要紫色渐变、不要'赋能/闭环/抓手'这类词、不要每段都用破折号。」</td><td>文风立刻干净，读起来像人写的。</td></tr>
+        <tr><td>V5</td><td>加验收清单：「单文件、不引任何外部资源、手机能看、首屏 2 秒内出来、实验台的数字要能自己复现。」</td><td>一次过。断网也能打开。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="check">
+      <div><span>读者是谁，写了吗</span><b>V1 ✗ → V5 ✓</b></div>
+      <div><span>结构分几块，写了吗</span><b>V1 ✗ → V5 ✓</b></div>
+      <div><span>不许写什么，写了吗</span><b>V1 ✗ → V5 ✓</b></div>
+      <div><span>事实从哪来，写了吗</span><b>V1 ✗ → V5 ✓</b></div>
+      <div><span>怎么算过关，写了吗</span><b>V1 ✗ → V5 ✓</b></div>
+      <div><span>输出成什么格式，写了吗</span><b>V1 ✗ → V5 ✓</b></div>
+    </div>
+
+    <div class="crash">
+      <div class="c"><h4>翻车一：数字被"写顺"了</h4>
+        <p>我让它把两个来源里的"中国厂商占全球出货份额"写成一句话，它取了高的那个，写成"中国占 85%"。我去核，发现一处是 74%、一处是 84.7%，口径不一样。最后改成"七成以上"并注明口径差异。<strong>AI 很擅长把数字写顺，不擅长替你去核对。</strong></p></div>
+      <div class="c"><h4>翻车二：网页断网就白屏</h4>
+        <p>第一版引了 CDN 上的样式库，机房一断网就是白板。后来改成"只用一个 HTML、不引任何外部资源"。验收标准一旦具体到这个程度，返工就停了。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 参考 -->
+<section id="refs">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">09</span><h2>参考资料</h2><span class="sub">sources</span></div>
+    <ol class="refs">
+      <li><div>李强. 政府工作报告（2025 年 3 月 5 日，十四届全国人大三次会议）<span class="src">提出"培育生物制造、量子科技、具身智能、6G 等未来产业"　http://www.moe.gov.cn/jyb_xwfb/xw_zt/moe_357/2025/2025_zt03/baogao/202503/t20250312_1182594.html</span></div></li>
+      <li><div>"十五五"规划纲要：前瞻布局未来产业（量子科技、生物制造、氢能和核聚变能、脑机接口、具身智能、6G）<span class="src">国家发展改革委网站转载，2026-04-01　https://www.ndrc.gov.cn/xwdt/spfg/mtjj/202604/t20260401_1404454.html</span></div></li>
+      <li><div>中国信息通信研究院. 具身智能发展报告（2025 年）<span class="src">2026-01　https://www.caict.ac.cn/kxyj/qwfb/bps/202601/P020260130541978285206.pdf</span></div></li>
+      <li><div>中国信通院人工智能研究所, 清华大学电子工程系, 具身智能测试实验室. 具身智能发展报告（2026 年）<span class="src">2026-10-16 发布，含四要素框架与国际标准进展</span></div></li>
+      <li><div>2026 中国具身智能产业发展报告（媒体转述）：2025 年全球人形机器人出货约 1.8 万台、同比 +508%，中国厂商占 74%<span class="src">https://m.ageclub.net/article-detail/9840　另有口径称中国占 84.7%（https://finance.ifeng.com/c/8xCBjTRRsAd），两说不一致，故正文用"七成以上"</span></div></li>
+      <li><div>BOIKO D A, MACKNIGHT R, KLINE B, et al. Autonomous chemical research with large language models. <em>Nature</em>, 2023, 624: 570–578<span class="src">DOI: 10.1038/s41586-023-06792-0</span></div></li>
+      <li><div>BROOKS R A. Intelligence without representation. <em>Artificial Intelligence</em>, 1991, 47(1–3): 139–159</div></li>
+      <li><div>PFEIFER R, BONGARD J. <em>How the Body Shapes the Way We Think: A New View of Intelligence</em>. MIT Press, 2006</div></li>
+      <li><div>BLACK K, et al. π0: A Vision-Language-Action Flow Model for General Robot Control. Physical Intelligence, 2024-10-31<span class="src">https://www.pi.website/blog/pi0　（arXiv:2410.24164）</span></div></li>
+      <li><div>MORAVEC H. <em>Mind Children: The Future of Robot and Human Intelligence</em>. Harvard University Press, 1988（莫拉维克悖论出处）</div></li>
+    </ol>
+    <p class="caption" style="margin-top:16px">两个数字口径不一致这件事，我特意留在了参考 [5] 里：这行的统计口径（整机出厂 / 实际交付、算不算轮式和半人形）还没统一，看到"暴涨"的标题最好先问一句"按什么算的"。</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="mono">王梓萌 · 32614400039 · 制药 262</span>
+    <span>广州大学《人工智能导引》实验一</span>
+    <span>指导老师：叶飞</span>
+    <span class="sp">2026 年 12 月 2 日</span>
+  </div>
+  <div class="wrap" style="margin-top:10px">
+    <span style="font-size:11.5px">本页为课程作业，纯静态、无外部依赖；实验台是教学用比喻模型，不代表任何真实机器人性能。</span>
+  </div>
+</footer>
+
+<div class="zoom" id="zoom"><img id="zoomImg" src="assets/mindmap.png" alt="思维导图放大图"></div>
+
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 小工具 ---------- */
+  var $ = function (s) { return document.querySelector(s); };
+  var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+
+  /* ---------- 滚动出现 ---------- */
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* ---------- 标签页 ---------- */
+  var tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (x) {
+        x.setAttribute('aria-selected', x === t ? 'true' : 'false');
+        $('#' + x.dataset.p).classList.toggle('on', x === t);
+      });
+    });
+  });
+
+  /* ---------- 导图放大 ---------- */
+  var zoom = $('#zoom');
+  $('#mm').addEventListener('click', function () { zoom.classList.add('on'); });
+  zoom.addEventListener('click', function () { zoom.classList.remove('on'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') zoom.classList.remove('on'); });
+
+  /* ---------- 实验台 ---------- */
+  var cv = $('#cv'), ctx = cv.getContext('2d'), stage = cv.parentNode;
+  var W = 720, H = 440, dpr = 1, PX = 8, OX = 120, OY = 370;
+  var TARGET = { x: 25, y: 22 };
+
+  function layout() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(320, stage.clientWidth || 720);
+    H = Math.max(300, stage.clientHeight || 440);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // 让「肩—目标」这段刚好放进画面
+    PX = Math.min((W * 0.78) / 34, (H * 0.76) / 26);
+    OX = W * 0.15;
+    OY = H * 0.855;
+  }
+  var state = { mode: 'embodied', hz: 30, noiseCm: 0.6, delayMs: 60, disturb: 0.45 };
+  var playing = false, lastEp = null, rafId = 0;
+
+  function toScreen(x, y) { return { x: OX + x * PX, y: OY - y * PX }; }
+
+  function clearStage() {
+    ctx.clearRect(0, 0, W, H);
+    // 网格点
+    ctx.fillStyle = '#E7ECF3';
+    for (var gx = 20; gx < W; gx += 24) {
+      for (var gy = 20; gy < H; gy += 24) { ctx.fillRect(gx, gy, 1, 1); }
+    }
+    // 工作半径参考
+    ctx.strokeStyle = '#F1F4F9'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(OX, OY, (SIM.L1 + SIM.L2) * PX, Math.PI, Math.PI * 2);
+    ctx.stroke();
+    // 桌面
+    ctx.strokeStyle = '#DDE3EC';
+    ctx.beginPath(); ctx.moveTo(40, OY + 1); ctx.lineTo(W - 40, OY + 1); ctx.stroke();
+  }
+
+  function drawTarget(alpha) {
+    var p = toScreen(TARGET.x, TARGET.y);
+    ctx.save();
+    ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.strokeStyle = '#98A3B3';
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(p.x, p.y, SIM.LIMIT * PX, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fillStyle = '#98A3B3'; ctx.fill();
+    ctx.font = '10px ui-monospace,Consolas,monospace';
+    ctx.fillStyle = '#8B95A5';
+    ctx.fillText('目标', p.x + 8, p.y - 8);
+    ctx.restore();
+  }
+
+  function drawArm(th1, th2, opt) {
+    opt = opt || {};
+    var p0 = { x: OX, y: OY };
+    var e = { x: Math.cos(th1) * SIM.L1, y: Math.sin(th1) * SIM.L1 };
+    var w = { x: e.x + Math.cos(th1 + th2) * SIM.L2, y: e.y + Math.sin(th1 + th2) * SIM.L2 };
+    var p1 = toScreen(e.x, e.y), p2 = toScreen(w.x, w.y);
+
+    // 底座
+    ctx.beginPath();
+    ctx.moveTo(p0.x - 9, p0.y);
+    ctx.lineTo(p0.x + 9, p0.y);
+    ctx.lineTo(p0.x + 17, p0.y + 17);
+    ctx.lineTo(p0.x - 17, p0.y + 17);
+    ctx.closePath();
+    ctx.fillStyle = '#EDF1F7'; ctx.fill();
+    ctx.strokeStyle = '#C6CFDB'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = opt.color || '#14171C';
+    ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+
+    // 夹爪：沿末段方向的短两指
+    var ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = '#3A4453';
+    [-0.5, 0.5].forEach(function (off) {
+      ctx.beginPath();
+      ctx.moveTo(p2.x, p2.y);
+      ctx.lineTo(p2.x + Math.cos(ang + off) * 11, p2.y + Math.sin(ang + off) * 11);
+      ctx.stroke();
+    });
+
+    [[p0, 5.5], [p1, 4.5]].forEach(function (j) {
+      ctx.beginPath(); ctx.arc(j[0].x, j[0].y, j[1], 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.strokeStyle = '#14171C'; ctx.lineWidth = 2; ctx.stroke();
+    });
+    ctx.beginPath(); ctx.arc(p2.x, p2.y, 4.6, 0, Math.PI * 2);
+    ctx.fillStyle = opt.ee || '#1B4DE4'; ctx.fill();
+    if (opt.halo) {
+      ctx.beginPath(); ctx.arc(p2.x, p2.y, 9, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(27,77,228,.25)'; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    return p2;
+  }
+
+  function drawTrail(trail, upto) {
+    if (!trail || upto < 1) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(27,77,228,.34)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (var i = 0; i <= upto && i < trail.length; i++) {
+      var p = toScreen(trail[i].x, trail[i].y);
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFrame(ep, idx) {
+    clearStage();
+    drawTarget(0.9);
+    if (!ep) {
+      drawArm(0.55, -0.9, {});
+      drawText('待机 · 点右侧「跑 8 次」', 24, 34, '#8B95A5');
+      return;
+    }
+    var f = ep.trail[clamp(idx, 0, ep.trail.length - 1)];
+    drawTrail(ep.trail, idx);
+    var p2 = drawArm(f.cmd1, f.cmd2, { halo: state.mode === 'embodied' });
+    // 真实末端与指令末端的小偏差
+    var real = toScreen(f.x, f.y);
+    ctx.strokeStyle = 'rgba(180,83,9,.55)';
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath(); ctx.moveTo(real.x, real.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    ctx.setLineDash([]);
+    if (state.mode === 'disembodied') {
+      ctx.fillStyle = '#B45309';
+      ctx.beginPath(); ctx.arc(real.x, real.y, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    var err = Math.hypot(TARGET.x - f.x, TARGET.y - f.y);
+    drawText('误差 ' + err.toFixed(1) + ' cm', 14, H - 12, err <= SIM.LIMIT ? '#15803D' : '#B45309');
+    drawText((f.t).toFixed(1) + ' s', W - 40, H - 12, '#9AA4B2');
+  }
+
+  function drawText(s, x, y, color) {
+    ctx.font = '11px ui-monospace,Consolas,monospace';
+    ctx.fillStyle = color;
+    ctx.fillText(s, x, y);
+  }
+
+  function play(ep) {
+    if (!ep) return;
+    if (rafId) cancelAnimationFrame(rafId);
+    playing = true;
+    var t0 = performance.now(), dur = 3000;
+    var bumpOn = false;
+    function frame(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var idx = Math.floor(p * (ep.trail.length - 1));
+      var tNow = ep.trail[idx] ? ep.trail[idx].t : 0;
+      var on = ep.bumpAt >= 0 && tNow >= ep.bumpAt;
+      if (on !== bumpOn) { bumpOn = on; $('#tagBump').classList.toggle('on', on); }
+      drawFrame(ep, idx);
+      if (p < 1) { rafId = requestAnimationFrame(frame); }
+      else { playing = false; $('#tagBump').classList.remove('on'); }
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+
+  /* ---------- 读数 ---------- */
+  function fmtParams() {
+    return state.hz + 'Hz / 噪声 ' + state.noiseCm.toFixed(1) + 'cm / 延迟 ' + state.delayMs +
+      'ms / 扰动 ' + Math.round(state.disturb * 100) + '%';
+  }
+
+  function updateReadout(res) {
+    var hb = $('#rHits'), sub = $('#rSub');
+    hb.textContent = res.hits + ' / ' + res.n;
+    hb.className = res.rate >= 0.75 ? 'ok' : (res.rate <= 0.35 ? 'bad' : '');
+    sub.textContent = res.rate >= 0.75 ? '稳定命中' : (res.rate <= 0.35 ? '基本失手' : '半靠运气');
+    $('#rLog').innerHTML =
+      '> 模式：<em>' + (state.mode === 'embodied' ? '具身 · 闭环' : '离身 · 盲执行') + '</em>\n' +
+      '> 条件：' + fmtParams() + '\n' +
+      '> 8 次里命中 ' + res.hits + ' 次，平均误差 ' + res.meanErr.toFixed(2) + ' cm';
+  }
+
+  function currentParams(mode) {
+    return { mode: mode || state.mode, hz: state.hz, noiseCm: state.noiseCm, delayMs: state.delayMs, disturb: state.disturb };
+  }
+
+  function run(animate) {
+    if (playing) return;
+    var res = SIM.runTrials(currentParams(), 8);
+    lastEp = res.last;
+    updateReadout(res);
+    $('#cmp').classList.remove('on');
+    if (animate) play(lastEp); else drawFrame(lastEp, lastEp.trail.length - 1);
+    return res;
+  }
+
+  /* ---------- 控件 ---------- */
+  function setMode(m) {
+    state.mode = m;
+    $('#mEmb').setAttribute('aria-pressed', m === 'embodied' ? 'true' : 'false');
+    $('#mDis').setAttribute('aria-pressed', m === 'disembodied' ? 'true' : 'false');
+    $('#tagMode').textContent = 'MODE · ' + (m === 'embodied' ? '具身 / 闭环' : '离身 / 盲执行');
+  }
+  $('#mEmb').addEventListener('click', function () { setMode('embodied'); run(false); });
+  $('#mDis').addEventListener('click', function () { setMode('disembodied'); run(false); });
+
+  var sliders = [
+    ['#sHz', 'hz', '#oHz', function (v) { return v + ' Hz'; }],
+    ['#sNoise', 'noiseCm', '#oNoise', function (v) { return v.toFixed(1) + ' cm'; }],
+    ['#sDelay', 'delayMs', '#oDelay', function (v) { return v + ' ms'; }],
+    ['#sDist', 'disturb', '#oDist', function (v) { return Math.round(v * 100) + ' %'; }]
+  ];
+  sliders.forEach(function (s) {
+    var el = $(s[0]);
+    el.addEventListener('input', function () {
+      var raw = parseFloat(el.value);
+      state[s[1]] = s[1] === 'disturb' ? raw / 100 : raw;
+      $(s[2]).textContent = s[3](raw);
+      if (!animateNext) { /* 拖动时只更新参数，不自动重跑 */ }
+    });
+  });
+
+  $('#btnRun').addEventListener('click', function () { run(true); });
+
+  $('#btnCmp').addEventListener('click', function () {
+    if (playing) return;
+    var a = SIM.runTrials(currentParams('disembodied'), 8);
+    var b = SIM.runTrials(currentParams('embodied'), 8);
+    $('#cmp').classList.add('on');
+    $('#fDis').style.width = (a.rate * 100) + '%';
+    $('#fEmb').style.width = (b.rate * 100) + '%';
+    $('#vDis').textContent = a.hits + '/8';
+    $('#vEmb').textContent = b.hits + '/8';
+    $('#rHits').textContent = b.hits + ' / 8';
+    $('#rHits').className = b.rate >= 0.75 ? 'ok' : '';
+    $('#rSub').textContent = '同样是这组条件，两种干法的差别';
+    $('#rLog').innerHTML = '> 同一组条件：' + fmtParams() + '\n' +
+      '> 离身 ' + a.hits + '/8（平均 ' + a.meanErr.toFixed(1) + ' cm）｜具身 ' + b.hits + '/8（平均 ' + b.meanErr.toFixed(1) + ' cm）\n' +
+      '> ' + (b.hits > a.hits ? '差别全在"看一眼再改"这四个字上。' : '这组条件下两者差不多——世界太听话，或者闭环太烂。');
+    lastEp = b.last;
+    drawFrame(lastEp, lastEp.trail.length - 1);
+  });
+
+  function applyPreset(cfg) {
+    Object.keys(cfg).forEach(function (k) {
+      var map = { hz: ['#sHz', '#oHz', function (v) { return v + ' Hz'; }],
+                  noiseCm: ['#sNoise', '#oNoise', function (v) { return v.toFixed(1) + ' cm'; }],
+                  delayMs: ['#sDelay', '#oDelay', function (v) { return v + ' ms'; }],
+                  disturb: ['#sDist', '#oDist', function (v) { return Math.round(v * 100) + ' %'; }] }[k];
+      if (!map) return;
+      var shown = k === 'disturb' ? Math.round(cfg[k] * 100) : cfg[k];
+      $(map[0]).value = shown;
+      $(map[1]).textContent = map[2](shown);
+      state[k] = cfg[k];
+    });
+  }
+  $('#btnReset').addEventListener('click', function () {
+    applyPreset({ hz: 30, noiseCm: 0.6, delayMs: 60, disturb: 0.45 });
+    run(false);
+  });
+  $('#btnIdeal').addEventListener('click', function () {
+    applyPreset({ hz: 30, noiseCm: 0, delayMs: 0, disturb: 0 });
+    run(false);
+  });
+
+  var animateNext = false;
+
+  /* ---------- 初始化：先把默认条件跑一遍，画面有东西 ---------- */
+  if (location.search.indexOf('static=1') > -1) document.documentElement.classList.add('static');
+  layout();
+  setMode('embodied');
+  run(false);
+
+  /* 键盘可达性：canvas 无操作，跳过 */
+  window.addEventListener('resize', function () {
+    layout();
+    if (!playing) drawFrame(lastEp, lastEp ? lastEp.trail.length - 1 : 0);
+  });
+})();
+</script>
+</body>
+</html>
